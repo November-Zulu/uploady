@@ -1,0 +1,51 @@
+uploady
+======
+
+Copyright (C) 2026 the uploady authors.
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this file,
+You can obtain one at https://mozilla.org/MPL/2.0/. A copy is in LICENSE.
+This applies to every file of uploady that does not say otherwise.
+
+The parts below come from other projects.
+
+This software contains code adapted from Syncthing
+(https://github.com/syncthing/syncthing), version 2.2.0:
+
+    Copyright (C) 2016 The Syncthing Authors.
+
+    The files in internal/stwatch are subject to the terms of the Mozilla
+    Public License, v. 2.0. A copy of the MPL is in
+    LICENSES/Syncthing-MPL-2.0.txt and at http://mozilla.org/MPL/2.0/.
+    Each file states its upstream origin and the changes made to it.
+
+This software links the following libraries:
+
+    rclone (https://github.com/rclone/rclone)
+        Copyright (C) 2012 by Nick Craig-Wood http://www.craig-wood.com/nick/
+        MIT License, see LICENSES/rclone-MIT.txt
+
+    notify (https://github.com/syncthing/notify)
+        Copyright (c) 2014-2015 The Notify Authors
+        MIT License, see LICENSES/notify-MIT.txt
+
+    bbolt (https://github.com/etcd-io/bbolt)
+        Copyright (c) 2013 Ben Johnson
+        MIT License, see LICENSES/bbolt-MIT.txt
+
+    toml (https://github.com/BurntSushi/toml)
+        Copyright (c) 2013 TOML authors
+        MIT License, see LICENSES/toml-MIT.txt
+
+and, through rclone, further libraries under their respective licences,
+among them
+
+    sddl (https://github.com/cloudsoda/sddl)
+        GNU Lesser General Public License v3.0, see LICENSES/GPL-3.0.txt
+        for the licence it builds on. The source of uploady, from which
+        the program can be built again with a changed version of this
+        library, is at https://github.com/November-Zulu/uploady
+
+A binary of uploady comes with the licence and notice files of every
+library in it; scripts/licenses.sh collects them. See docs/LICENSING.md.

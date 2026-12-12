@@ -1,0 +1,173 @@
+# uploady example configuration
+#
+# Location: pass it with --config, set $UPLOADY_CONFIG, or put it at
+# ~/.config/uploady/config.toml (per user) or /etc/uploady/config.toml.
+#
+# Check it with:   uploady validate --config <file> [--probe]
+# Preview with:    uploady dry-run  --config <file>
+#
+# Every value shown commented out is the default.
+
+[service]
+# Where the transfer journal and the status socket live. Must not be inside
+# an inbox. Default: ~/Library/Application Support/uploady on macOS,
+# $XDG_STATE_HOME/uploady or ~/.local/state/uploady elsewhere.
+# state_dir = "~/.local/state/uploady"
+
+# log_level  = "info"     # debug | info | warn | error
+# log_format = "text"     # text | json   (json for log collectors)
+
+# Upper limit of files processed at the same time, across all inboxes.
+# max_transfers = 4
+
+# The status API. It is unauthenticated, so it is only served on a unix
+# socket that is private to the user running uploady ...
+# status_socket = "<state_dir>/uploady.sock"   # "off" disables it
+# ... and, if you want to point a dashboard at it, on a loopback address.
+# Only the status is served there (health, status, history, events): any
+# program and any user on this machine can reach it. Anything but a
+# loopback address is rejected.
+# status_listen = "127.0.0.1:7878"
+
+# On SIGTERM/SIGINT no new transfers start and those in flight get this long
+# to finish before they are aborted. An aborted transfer loses nothing; it
+# is recovered at the next start.
+# shutdown_grace = "30s"
+
+# Number of completed transfers remembered for "uploady history".
+# history_limit = 1000
+
+[rclone]
+# The rclone configuration holding your connections ("remotes") to SMB
+# servers; credentials stay in that file. This build of uploady delivers to
+# local directories and SMB servers; "make build-all" links every storage
+# backend rclone has.
+# Empty selects rclone's default location (~/.config/rclone/rclone.conf).
+# An encrypted configuration is unlocked with RCLONE_CONFIG_PASS or the
+# password_command option below - uploady never prompts.
+# config = "~/.config/rclone/rclone.conf"
+
+# macOS: encrypt the file above, passwords included, with a key that
+# uploady creates and keeps in your login keychain. Needs "config" to name a
+# file of uploady's own, not the one your rclone command uses. The Mac app
+# sets this up for new installations as
+#   config   = "~/.config/uploady/connections.conf"
+#   keychain = true
+# keychain = false
+
+# Bandwidth limit in rclone's --bwlimit syntax: a rate such as "10M", an
+# upload:download pair such as "10M:off", or a timetable.
+# bwlimit = "08:00,2M 19:00,off"
+
+# Selected rclone global options, by their rclone config name. Options that
+# would weaken verification or change what is transferred are not accepted.
+# [rclone.options]
+# low_level_retries    = 10
+# timeout              = "5m"
+# contimeout           = "1m"
+# multi_thread_streams = 4
+# password_command     = "pass show rclone/config"
+
+[defaults]
+# Settings for every inbox. Each [[inbox]] can override any of them.
+
+# --- Readiness -------------------------------------------------------------
+# A file is transferred once it has been completely unchanged (size,
+# modification time, inode and inode change time) for this long.
+#
+# This is a heuristic: a writer that stalls for longer than stable_for looks
+# finished. Wherever you control the writer, submit atomically instead:
+# write to a temporary name that is excluded (for example "name.tmp" or
+# "name.part") and rename it to its final name when it is complete. With
+# atomic submission stable_for can be as low as "1s".
+# stable_for = "10s"
+
+# --- Watching and reconciliation ------------------------------------------
+# watch           = true    # native filesystem notifications
+# watch_delay     = "2s"    # events for a path are aggregated for this long
+# watch_timeout   = "0s"    # max. hold-back of a path that keeps changing
+#                           # (0 derives it from watch_delay, as Syncthing does)
+# rescan_interval = "5m"    # full reconciliation scan; catches missed events.
+#                           # "0s" disables it (only with watch = true)
+
+# --- Transfers --------------------------------------------------------------
+# transfers = 2             # concurrent transfers of this inbox
+
+# How delivery is verified before the source may be removed:
+#   "strict"   - the checksum reported by the destination must match. If the
+#                destination has no usable checksum for the object (crypt
+#                remotes, some multipart uploads) the object is downloaded
+#                and compared instead.
+#   "download" - always download the delivered object and compare it.
+#   "sample"   - a spot check: size, modification time, and the content of
+#                the start, the end and a few random blocks (small files in
+#                full). For destinations without checksums, such as SMB
+#                servers, this avoids reading every file back. It does not
+#                notice damage confined to an unsampled part of a large file.
+#   "size"     - compare size and modification time only. Cannot detect
+#                corruption; not recommended.
+# verify = "strict"
+
+# How the source is rechecked immediately before it is removed:
+#   "rehash"      - read it again and require the same SHA-256.
+#   "fingerprint" - require the same file, size, modification time and inode
+#                   change time. Saves one read of the file.
+# source_recheck = "rehash"
+
+# What to do when a *different* file of the same name is already at the
+# destination. It is never overwritten.
+#   "rename" - deliver as "name.conflict-<hash>.ext" next to it
+#   "hold"   - keep the file in the inbox and report it
+# on_conflict = "rename"
+
+# --- Exclusions -------------------------------------------------------------
+# Files that are never transferred, as rclone filter patterns
+# (https://rclone.org/filtering/): "*.iso" matches at any depth, "/top.txt"
+# only at the top of the inbox, "private/**" a whole directory.
+# exclude = []
+# The built-in exclusions cover temporary and partial files of common tools:
+# *.partial *.part *.tmp *.temp *.crdownload *.filepart *.swp *~ .~* ~$*
+# .DS_Store ._* Thumbs.db desktop.ini .syncthing.* .nfs* and a few more.
+# default_excludes = true
+
+# --- Retries ----------------------------------------------------------------
+# A failed file is retried with exponential backoff between these bounds.
+# retry_min = "5s"
+# retry_max = "15m"
+# While a destination is unreachable it is probed with backoff up to this
+# interval; queued files resume by themselves when it is back.
+# probe_interval = "1m"
+
+# Remove directories that became empty because their files were delivered.
+# prune_empty_dirs = true
+
+# ---------------------------------------------------------------------------
+# Inboxes: source directory -> destination. Source directories must exist,
+# must not be nested in each other, and are scanned recursively; the
+# directory structure below them is reproduced at the destination.
+
+[[inbox]]
+name        = "documents"
+source      = "~/Inbox/documents"
+# <connection>:<share>/<folder> - an SMB server set up as an rclone remote
+# called "nas", its share "home", and a folder in it.
+destination = "nas:home/Inbox/documents"
+
+[[inbox]]
+name        = "camera"
+source      = "~/Inbox/camera"
+destination = "nas:media/camera"
+stable_for  = "30s"                         # cameras write slowly
+transfers   = 4
+exclude     = ["*.THM", "*.LRV"]
+
+[[inbox]]
+name        = "scans-to-nas"
+source      = "/srv/scans"
+# A local path works too, for example a share mounted in Finder or with
+# mount.cifs. Point it at a directory
+# *inside* the mount, not at the mount point itself: uploady never creates
+# the destination directory, so an unmounted share is treated as offline
+# instead of being written to the disk underneath.
+destination = "/mnt/nas/scans"
+on_conflict = "hold"

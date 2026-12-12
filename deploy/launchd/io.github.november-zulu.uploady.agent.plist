@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  launchd agent for uploady (per user).
+
+  scripts/install.sh installs this file with the placeholders filled in.
+  By hand: replace __BIN__, __CONFIG__ and __LOG_DIR__, then
+
+    cp io.github.november-zulu.uploady.agent.plist ~/Library/LaunchAgents/
+    launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/io.github.november-zulu.uploady.agent.plist
+
+    launchctl kickstart -k gui/$(id -u)/io.github.november-zulu.uploady.agent    # restart
+    launchctl bootout gui/$(id -u)/io.github.november-zulu.uploady.agent         # stop and unload
+
+  macOS privacy protection: to watch folders such as Desktop, Documents,
+  Downloads or external volumes, the uploady binary needs "Full Disk Access"
+  or access to the specific folders (System Settings > Privacy & Security).
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>io.github.november-zulu.uploady.agent</string>
+
+	<key>ProgramArguments</key>
+	<array>
+		<string>__BIN__</string>
+		<string>run</string>
+		<string>--config</string>
+		<string>__CONFIG__</string>
+	</array>
+
+	<!-- Start at login and restart whenever it exits. uploady resumes where
+	     it was after any kind of termination. -->
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>10</integer>
+
+	<!-- Time for transfers in flight to finish on logout or shutdown.
+	     Keep this above service.shutdown_grace (default 30s). -->
+	<key>ExitTimeOut</key>
+	<integer>90</integer>
+
+	<!-- Uploading is background work. -->
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>LowPriorityIO</key>
+	<true/>
+	<key>Nice</key>
+	<integer>10</integer>
+
+	<key>StandardOutPath</key>
+	<string>__LOG_DIR__/uploady.log</string>
+	<key>StandardErrorPath</key>
+	<string>__LOG_DIR__/uploady.log</string>
+
+	<!-- An rclone configuration encrypted with a password needs it here, or
+	     better: use password_command in [rclone.options] with the keychain,
+	     e.g. "security find-generic-password -s rclone-config -w".
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>RCLONE_CONFIG_PASS</key>
+		<string>...</string>
+	</dict>
+	-->
+</dict>
+</plist>
